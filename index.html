@@ -37,8 +37,9 @@
     padding: 10px 15px; margin: -15px -15px 10px -15px; z-index: 10; border-bottom: 1px solid rgba(0,0,0,0.05);
   }
   #toggle-text { flex: none; font-size: 12px; font-weight: bold; color: #666; background: #eee; padding: 4px 10px; border-radius: 10px; white-space: nowrap; }
-  #ui-panel.collapsed { max-height: none !important; padding: 10px 15px !important; overflow: hidden !important; width: auto; max-width: calc(100vw - 20px); }
-  #ui-panel.collapsed #ui-content { display: none; }
+  #ui-panel.collapsed { max-height: none !important; padding: 8px 10px !important; overflow: hidden !important; width: auto; max-width: calc(100vw - 20px); }
+  .collapsed #ui-content, .collapsed .app-title { display: none; }
+  .collapsed .panel-header { margin: 0; padding: 0; border-bottom: none; position: static; }
   @media screen and (max-width: 480px) { #ui-panel.collapsed { right: auto; } }
 
   .app-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.2rem; margin: 0; color: #333; font-weight: bold; white-space: nowrap; }
@@ -321,7 +322,7 @@
 
       <div class="other-tools-link">
         <p style="font-size: 10px; color: #888; margin-bottom: 8px;">こちらもチェック❣🤩</p>
-        <a href="https://qwertyaz111.github.io/my-site-hub/">ツール・シミュレーター一覧</a>
+        <a href="https://qwertyaz111.github.io/my-site-hub/">体格差シミュレーター一覧</a>
       </div>
       <div class="usage-notes">
         HRTF立体音響・距離減衰・到達遅れ・高音の減衰・残響・身長差による上下の方向を計算しています。<br>
@@ -849,7 +850,7 @@ window.addEventListener('resize', () => {
 $('panelHeader').addEventListener('click', () => {
   const panel = $('ui-panel');
   panel.classList.toggle('collapsed');
-  $('toggle-text').textContent = panel.classList.contains('collapsed') ? '開く' : '閉じる';
+  $('toggle-text').textContent = panel.classList.contains('collapsed') ? '設定を表示' : '閉じる';
 });
 
 ['L', 'S'].forEach(k => {
