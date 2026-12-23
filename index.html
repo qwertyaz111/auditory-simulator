@@ -6,7 +6,7 @@
 <title>🗣聞こえ方シミュレーター</title>
 <meta name="description" content="2人の身長を入力して、身長差・体格差による聞こえ方を比較できます。">
 <style>
-  :root { --panel-width: 320px; --slider-color: #0075ff; }
+  :root { --panel-width: 300px; --slider-color: #0075ff; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Helvetica Neue', Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif; background: #ffffff; overflow: hidden; color: #333; }
   .hide { display: none !important; }
@@ -27,7 +27,7 @@
     #ui-panel { left: 10px; right: 10px; }
   }
   @media screen and (orientation: landscape) and (max-height: 500px) {
-    :root { --panel-width: 280px; }
+    :root { --panel-width: 260px; }
     #ui-panel { top: 5px; left: 5px; padding: 10px; max-height: calc(100vh - 10px); max-height: calc(100dvh - 10px); }
   }
 
@@ -43,7 +43,7 @@
   @media screen and (max-width: 480px) { #ui-panel.collapsed { right: auto; } }
 
   .app-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.2rem; margin: 0; color: #333; font-weight: bold; white-space: nowrap; }
-  .app-description { font-size: 11px; color: #777; margin: 4px 0 10px; line-height: 1.6; text-align: center; }
+  .app-description { font-size: 11px; color: #777; margin-top: 8px; margin-bottom: 5px; line-height: 1.5; text-align: center; }
 
   .input-group { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #eee; background: #f9f9f9; position: relative; }
   .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
@@ -52,8 +52,9 @@
   .input-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
   .input-item { display: flex; flex-direction: column; flex: 1; min-width: 0; }
   .hint { font-size: 10px; color: #999; margin-bottom: 2px; font-weight: bold; }
-  input[type=text], input[type=number], input[type=range], select, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; color: #333; width: 100%; font-family: inherit; }
+  input[type=text], input[type=number], input[type=file], select, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; color: #333; width: 100%; font-family: inherit; }
   textarea { min-height: 70px; resize: vertical; }
+  input[type=range] { width: 100%; margin: 4px 0; padding: 0; border: none; background: transparent; }
   input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; }
   .color-picker { width: 100%; height: 38px; border: 2px solid #999; border-radius: 4px; cursor: pointer; padding: 0; background: none; }
@@ -82,11 +83,18 @@
 
   .group-a { background: #fff5f0; border: 1px solid #ffe0d0; }
   .group-b { background: #f0f7ff; border: 1px solid #d0e7ff; }
-  .group-s { background: #f5f5f5; border: 1px solid #e0e0e0; }
+  .group-s, .group-layout { background: #f9f9f9; border: 1px solid #eee; }
 
-  .anim-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .radio-switch { display: flex; gap: 4px; background: #eee; padding: 3px; border-radius: 8px; margin-top: 2px; }
+  .radio-switch label { flex: 1; text-align: center; font-size: 11px; font-weight: bold; padding: 6px 0; border-radius: 6px; cursor: pointer; color: #666; transition: 0.2s; user-select: none; }
+  .radio-switch input { display: none; }
+  .radio-switch input:checked + label { background: white; color: #333; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .checkbox-container { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #444; cursor: pointer; user-select: none; margin-top: 4px; }
+  .checkbox-container input { width: auto; cursor: pointer; }
+  .swap-btn { margin-bottom: 5px; }
+  .anim-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .input-group .anim-controls { margin-bottom: 0; }
-  .btn-anim { flex: 1 1 calc(33% - 8px); padding: 10px 4px; border-radius: 8px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.2s; }
+  .btn-anim { flex: calc(50% - 4px); min-width: 70px; padding: 10px 5px; border-radius: 8px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.2s; }
   .btn-anim.active, .btn-anim.sel { background: #333; color: #fff; border-color: #333; }
 
   .share-btn { width: 100%; padding: 12px; background: #000; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin-top: 10px; }
@@ -165,7 +173,7 @@
         <div class="input-item" style="flex:0.6"><span class="hint">性別</span><select id="gL"><option value="male">男</option><option value="female" selected>女</option></select></div>
       </div>
       <div class="input-row">
-        <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="hL" value="158" step="0.1"></div>
+        <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="hL" value="158.0" step="0.1"></div>
         <div class="input-item" style="flex:0.35"><span class="hint">色</span><input type="color" id="cL" class="color-picker" value="#ffcc99"></div>
       </div>
     </div>
@@ -182,7 +190,7 @@
       </div>
     </div>
 
-    <div class="input-group group-s">
+    <div class="input-group group-layout">
       <div class="section-header"><strong>環境</strong></div>
       <div class="input-item">
         <span class="hint">残響: <span id="rvo" style="color:#333; font-weight:bold;"></span></span>
@@ -195,25 +203,29 @@
       <p class="note" style="margin:0">指向性：Bが背を向けると高い音が減って、こもって聞こえる強さ。</p>
     </div>
 
-    <div style="padding: 0 5px;">
-      <span class="hint">📍 Bの位置（Aから見て）</span>
-      <div class="anim-controls" style="margin-bottom:10px">
-        <button class="btn-anim" data-pre="front">正面</button>
-        <button class="btn-anim" data-pre="right">右隣</button>
-        <button class="btn-anim" data-pre="left">左隣</button>
-        <button class="btn-anim" data-pre="back">真後ろ</button>
-        <button class="btn-anim" data-pre="backR">右斜め後ろ</button>
-        <button class="btn-anim" data-pre="far">3m先</button>
-        <button class="btn-anim" id="faceEach">お互い向き合う</button>
+    <div class="input-group group-layout">
+      <div class="input-item">
+        <span class="hint">📍 Bの位置（Aから見て）</span>
+        <select id="posPreset">
+          <option value="front">正面</option>
+          <option value="right">右隣</option>
+          <option value="left">左隣</option>
+          <option value="back">真後ろ</option>
+          <option value="backR">右斜め後ろ</option>
+          <option value="far">3m先</option>
+          <option value="faceEach">お互い向き合う</option>
+        </select>
       </div>
     </div>
 
-    <div class="input-group group-s">
+    <div class="input-group group-layout">
     <div class="section-header"><strong>しゃべらせる</strong></div>
-    <div class="anim-controls">
-      <button id="tabTts" class="btn-anim sel">読み上げ</button>
-      <button id="tabMic" class="btn-anim">マイク</button>
-      <button id="tabFile" class="btn-anim">音声ファイル</button>
+    <div class="input-item" style="margin-bottom: 10px;">
+      <div class="radio-switch">
+        <input type="radio" name="speakTab" id="tabTts" checked><label for="tabTts">読み上げ</label>
+        <input type="radio" name="speakTab" id="tabMic"><label for="tabMic">マイク</label>
+        <input type="radio" name="speakTab" id="tabFile"><label for="tabFile">音声ファイル</label>
+      </div>
     </div>
 
     <div id="paneTts">
@@ -244,15 +256,19 @@
       </div>
 
       <div id="fmBox" style="margin-top:8px">
-        <span class="hint">言語</span>
-        <div class="anim-controls" style="margin-bottom:8px">
-          <button id="langJa" class="btn-anim sel">日本語</button>
-          <button id="langKo" class="btn-anim">한국어</button>
+        <div class="input-item" style="margin-bottom:8px">
+          <span class="hint">言語</span>
+          <div class="radio-switch">
+            <input type="radio" name="ttsLang" id="langJa" checked><label for="langJa">日本語</label>
+            <input type="radio" name="ttsLang" id="langKo"><label for="langKo">한국어</label>
+          </div>
         </div>
-        <span class="hint">平均的な声の高さ</span>
-        <div class="anim-controls" style="margin-bottom:8px">
-          <button id="f0M" class="btn-anim sel">男性（約120Hz）</button>
-          <button id="f0F" class="btn-anim">女性（約220Hz）</button>
+        <div class="input-item" style="margin-bottom:8px">
+          <span class="hint">平均的な声の高さ</span>
+          <div class="radio-switch">
+            <input type="radio" name="f0Preset" id="f0M" checked><label for="f0M">男性（約120Hz）</label>
+            <input type="radio" name="f0Preset" id="f0F"><label for="f0F">女性（約220Hz）</label>
+          </div>
         </div>
         <div class="input-item">
           <span class="hint">声の高さ: <span id="pitcho" style="color:#333; font-weight:bold;"></span></span>
@@ -295,13 +311,13 @@
     </div>
 
     <div class="anim-controls" style="align-items:center">
-      <label class="check" style="flex:1"><input type="checkbox" id="loop">ループ再生</label>
+      <label class="checkbox-container" style="flex:1"><input type="checkbox" id="loop">ループ再生</label>
       <button id="stop" class="btn-anim" style="flex:1">■ 停止</button>
     </div>
     <div class="status" id="status" style="margin-top:0"></div>
     </div>
 
-    <button class="switch-btn" id="swapAB" style="margin-top:0">🔄 AとBを入れ替える</button>
+    <div style="padding: 0 5px;"><button class="switch-btn swap-btn" id="swapAB" style="margin-top:0">⇄ AとBを入れ替える</button></div>
 
     <div class="info-box">
       <div class="info-row"><span class="info-label">📏 身長差</span><span class="info-value"><span id="rHdiff">-</span><span class="unit">cm</span></span></div>
@@ -606,7 +622,8 @@ function buildPerson(who) {
   const hCm = heights[who], h = hCm / 100;
   const col = colors[who];
   const root = new THREE.Group();
-  root.add(buildFigure(col, hCm, genders[who]));
+  const fig = buildFigure(col, hCm, genders[who]);
+  root.add(fig);
 
   // 足元のリング・向きの矢印・向きハンドル
   const accent = new THREE.Color(col).multiplyScalar(0.8);
@@ -627,9 +644,9 @@ function buildPerson(who) {
   const label = makeTextSprite(512, 128, 1.2, true);
   label.position.y = h + 0.2; label.userData.set(labelText(who), '#333'); root.add(label);
 
-  root.visible = !(who === 'L' && viewMode === 'a');
   scene.add(root);
-  people[who] = { root, label, handleHit, bodyHit };
+  people[who] = { root, fig, label, ring, arrow, handleHit, bodyHit };
+  applyOwnVisibility();
   handleHits = [people.L, people.S].filter(Boolean).map(p => p.handleHit);
   bodyHits = [people.L, people.S].filter(Boolean).map(p => p.bodyHit);
 }
@@ -701,10 +718,22 @@ function autoDist() {
   return Math.max(3, span * 1.3 + 2.2);
 }
 
+let lookPitch = 0;
+function applyOwnVisibility() {
+  // 一人称（A視点）は頭部と名前ラベル・足元マーカーだけ消し、胴・腕・脚は残す
+  const p = people.L; if (!p) return;
+  const own = viewMode === 'a';
+  p.root.visible = true;
+  if (p.fig && p.fig.headParts) p.fig.headParts.visible = !own;
+  if (p.label) p.label.visible = !own;
+  if (p.ring) p.ring.visible = !own;
+  if (p.arrow) p.arrow.visible = !own;
+}
 function setView(v) {
   viewMode = v;
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('sel', b.dataset.view === v));
-  if (people.L) people.L.root.visible = v !== 'a';
+  if (v === 'a') lookPitch = 0;
+  applyOwnVisibility();
   const d = autoDist();
   if (v === 'persp') { cam.tTheta = 0.35; cam.tPhi = 0.5; cam.tDist = d; }
   else if (v === 'top') { cam.tTheta = 0; cam.tPhi = 1.5; cam.tDist = d * 1.1; }
@@ -720,7 +749,7 @@ function applyViewSettings() {
   const key = [viewMode, window.innerWidth, window.innerHeight, Math.round(shiftX), Math.round(shiftY)].join('|');
   if (key === viewKey) return;
   viewKey = key;
-  camera.fov = viewMode === 'a' ? 75 : 50;
+  camera.fov = 50;
   camera.aspect = window.innerWidth / window.innerHeight;
   if (viewMode !== 'a' && (shiftX || shiftY)) {
     camera.setViewOffset(window.innerWidth, window.innerHeight, shiftX, shiftY, window.innerWidth, window.innerHeight);
@@ -738,10 +767,21 @@ function animate() {
   applyViewSettings();
 
   if (viewMode === 'a') {
-    const eye = heights.L / 100 - 0.07;
-    const f = fwd(L);
-    camera.position.set(L.x, eye, L.z);
-    camera.lookAt(L.x + f[0], eye, L.z + f[1]);
+    // 他の健全版と同じ一人称ロジック：カメラは頭球の表面を移動し、上下は±90°まで。
+    // 頭部だけ消してあるので、見下ろすと自分の胴・腕・脚が視界に入る。
+    // 左右ドラッグは従来通りAの向き（聞こえ方の方位）ごと回る。
+    const self = people.L.fig;
+    camera.up.set(0, 1, 0);
+    const _headR = self.headRadius;
+    const _centerY = self.headSphere.position.y;
+    const _pitchLimit = Math.PI / 2 - 0.001;
+    lookPitch = Math.max(-_pitchLimit, Math.min(_pitchLimit, lookPitch));
+    const _dirLocal = new THREE.Vector3(0, Math.sin(lookPitch), Math.cos(lookPitch));
+    const _camLocal = new THREE.Vector3(0, _centerY, 0).addScaledVector(_dirLocal, _headR);
+    self.headParts.updateWorldMatrix(true, false);
+    camera.position.copy(self.headParts.localToWorld(_camLocal));
+    const _dirWorld = _dirLocal.clone().transformDirection(self.headParts.matrixWorld);
+    camera.lookAt(camera.position.clone().add(_dirWorld));
   } else {
     const gx = (L.x + P.x) / 2, gz = (L.z + P.z) / 2, gy = Math.max(heights.L, heights.S) / 200;
     camTarget.x += (gx - camTarget.x) * 0.2;
@@ -820,6 +860,7 @@ dom.addEventListener('pointermove', e => {
     cam.theta = cam.tTheta; cam.phi = cam.tPhi;
   } else if (drag.mode === 'look') {
     L.a += dx * 0.006;
+    lookPitch -= dy * 0.005;
     updateAll();
   } else {
     const g = groundHit(e);
@@ -880,8 +921,13 @@ function placeRel(fd, rd) {
   if (viewMode !== 'a') cam.tDist = Math.max(cam.tDist, autoDist());
 }
 const REL = { front: [1.0, 0], right: [0, 0.6], left: [0, -0.6], back: [-0.8, 0], backR: [-0.8, 0.8], far: [2.6, 1.5] };
-document.querySelectorAll('[data-pre]').forEach(b => b.addEventListener('click', () => placeRel(...REL[b.dataset.pre])));
-$('faceEach').addEventListener('click', () => { P.a = faceTo(P, L); L.a = faceTo(L, P); updateAll(); });
+$('posPreset').addEventListener('change', e => {
+  if (e.target.value === 'faceEach') {
+    P.a = faceTo(P, L); L.a = faceTo(L, P); updateAll();
+  } else {
+    placeRel(...REL[e.target.value]);
+  }
+});
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('swapAB').addEventListener('click', () => {
   [names, genders, colors, heights].forEach(o => { const t = o.L; o.L = o.S; o.S = t; });
@@ -930,7 +976,7 @@ $('stop').addEventListener('click', () => { stopAll(); stopMic(true); fileStop()
 const tabs = { Tts: 'paneTts', Mic: 'paneMic', File: 'paneFile' };
 Object.keys(tabs).forEach(k => $('tab' + k).addEventListener('click', () => {
   Object.keys(tabs).forEach(j => {
-    $('tab' + j).classList.toggle('sel', j === k);
+    $('tab' + j).checked = (j === k);
     $(tabs[j]).classList.toggle('hide', j !== k);
   });
   onTabChange(k);
@@ -1662,14 +1708,14 @@ bindRange('rate', v => (v / 100).toFixed(2) + '×');
 const LANG_DEF = { ja: 'もしもーし。きこえてる？', ko: '여보세요. 잘 들려요?' };
 function setLang(l) {
   const old = fmLang, t = $('text'); fmLang = l;
-  $('langJa').classList.toggle('sel', l === 'ja'); $('langKo').classList.toggle('sel', l === 'ko');
+  $('langJa').checked = (l === 'ja'); $('langKo').checked = (l === 'ko');
   if (old !== l && (!t.value.trim() || t.value.trim() === LANG_DEF[old])) t.value = LANG_DEF[l];
   t.placeholder = l === 'ko' ? 'ハングルで入力' : 'ひらがな・カタカナで入力';
 }
 $('langJa').addEventListener('click', () => setLang('ja'));
 $('langKo').addEventListener('click', () => setLang('ko'));
 const F0_PRESET = { f0M: 120, f0F: 220 };   // 日本語話者の平均的な基本周波数の目安 [Hz]
-const syncF0Btns = () => Object.keys(F0_PRESET).forEach(id => $(id).classList.toggle('sel', +$('pitch').value === F0_PRESET[id]));
+const syncF0Btns = () => Object.keys(F0_PRESET).forEach(id => $(id).checked = (+$('pitch').value === F0_PRESET[id]));
 Object.keys(F0_PRESET).forEach(id => $(id).addEventListener('click', () => {
   $('pitch').value = F0_PRESET[id];
   $('pitch').dispatchEvent(new Event('input'));
