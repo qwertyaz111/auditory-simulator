@@ -424,8 +424,8 @@ function setPos(node, x, y, z) {
 
 /* ======================= 幾何の計算 ======================= */
 function compute() {
-  const earY = heights.L / 100 - EAR_OFF;
-  const mouthY = heights.S / 100 - MOUTH_OFF;
+  const earY = (heights.L / 100 - EAR_OFF) / 1.039; // 縮んだ頭の耳・口の位置に合わせる
+  const mouthY = (heights.S / 100 - MOUTH_OFF) / 1.039;
   const dx = P.x - L.x, dz = P.z - L.z, dy = mouthY - earY;
   const hd = Math.hypot(dx, dz);
   const d = Math.max(Math.hypot(hd, dy), 0.15);
@@ -552,7 +552,8 @@ function makeTextSprite(w, h, scaleX, plain) {
 /* ---------- マネキン ---------- */
 function buildFigure(color, hCm, gender) {
   const group = new THREE.Group();
-  const h = hCm * 0.01;
+  // 頭球の上端が入力身長に一致するよう、形・比率そのままで全体を縮小（従来の頭頂は入力身長の1.039倍）
+  const h = hCm * 0.01 / 1.039;
   const bodyMat = new THREE.MeshPhongMaterial({ color: color, transparent: true, opacity: 0.85 });
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
 
@@ -619,7 +620,7 @@ function labelText(who) {
 function buildPerson(who) {
   const old = people[who];
   if (old) { scene.remove(old.root); disposeTree(old.root); }
-  const hCm = heights[who], h = hCm / 100;
+  const hCm = heights[who], h = hCm / 100 / 1.039; // ラベル位置・当たり判定も縮んだ体に合わせる
   const col = colors[who];
   const root = new THREE.Group();
   const fig = buildFigure(col, hCm, genders[who]);
@@ -783,7 +784,7 @@ function animate() {
     const _dirWorld = _dirLocal.clone().transformDirection(self.headParts.matrixWorld);
     camera.lookAt(camera.position.clone().add(_dirWorld));
   } else {
-    const gx = (L.x + P.x) / 2, gz = (L.z + P.z) / 2, gy = Math.max(heights.L, heights.S) / 200;
+    const gx = (L.x + P.x) / 2, gz = (L.z + P.z) / 2, gy = Math.max(heights.L, heights.S) / 200 / 1.039;
     camTarget.x += (gx - camTarget.x) * 0.2;
     camTarget.y += (gy - camTarget.y) * 0.2;
     camTarget.z += (gz - camTarget.z) * 0.2;
