@@ -936,6 +936,13 @@ $('swapAB').addEventListener('click', () => {
     const a = $(pre + 'L'), b = $(pre + 'S');
     const t = a.value; a.value = b.value; b.value = t;
   });
+  // 入れ替えた状態を保存する (プロフィール保存はinputイベントで走るため)
+  ['n', 'g', 'h', 'c'].forEach(pre => {
+    ['L', 'S'].forEach(side => {
+      const el = $(pre + side);
+      if (el) el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
   buildPerson('L'); buildPerson('S');
   updateAll();
 });
